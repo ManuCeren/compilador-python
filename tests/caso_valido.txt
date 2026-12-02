@@ -1,5 +1,11 @@
-int numero = 100;
-float precio = 25.50;
-if (numero >= 50) {
-    numero = numero + 1;
+int promedio(int nota1, int nota2, int nota3) {
+    return (nota1 + nota2 + nota3) / 3;
+}
+
+void main() {
+    int nota1 = 8;
+    int nota2 = 9;
+    int nota3 = 10;
+    int resultado = promedio(nota1, nota2, nota3);
+    imprimir(resultado);
 }

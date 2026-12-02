@@ -164,13 +164,20 @@ class Parser:
             return ASTNode('Funcion', f'{tipo.value} {nombre.value}', [ASTNode('Parametros', children=parametros), cuerpo], tipo.line, tipo.column)
         if tipo.value == 'void':
             raise self.error("'void' solo puede usarse como tipo de retorno de una función", tipo)
+        variables = [self.variable_declarada(nombre)]
+        while self.check(','):
+            self.advance()
+            otro = self.expect_id('después de la coma')
+            variables.append(self.variable_declarada(otro))
+        self.expect(';', 'al finalizar la declaración')
+        return ASTNode('Declaracion', tipo.value, variables, tipo.line, tipo.column)
+
+    def variable_declarada(self, nombre: Token) -> ASTNode:
         inicializador = []
         if self.check('='):
             self.advance()
             inicializador.append(self.expression())
-        self.expect(';', 'al finalizar la declaración')
-        variable = ASTNode('Variable', nombre.value, inicializador, nombre.line, nombre.column)
-        return ASTNode('Declaracion', tipo.value, [variable], tipo.line, tipo.column)
+        return ASTNode('Variable', nombre.value, inicializador, nombre.line, nombre.column)
 
     def assignment(self, terminator=True) -> ASTNode:
         nombre = self.expect_id()
@@ -269,7 +276,7 @@ class Parser:
         return node
 
     def unary(self) -> ASTNode:
-        if self.check('!', '-'):
+        if self.check('-', '!'):
             op = self.advance()
             return ASTNode('OpUnaria', op.value, [self.unary()], op.line, op.column)
         return self.primary()

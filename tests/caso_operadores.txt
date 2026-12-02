@@ -1,0 +1,16 @@
+void main() {
+    imprimir(5 % 2);
+    imprimir(10 % 3);
+    imprimir(8 % 4);
+    imprimir(!0);
+    imprimir(!1);
+    imprimir(!5);
+    imprimir(!!5);
+    imprimir(!0.0);
+    imprimir(!2.5);
+    imprimir(-5 % 2);
+    imprimir(5 % -2);
+    imprimir(2 + 7 % 4);
+    imprimir(!(3 != 3));
+    imprimir(-3);
+}

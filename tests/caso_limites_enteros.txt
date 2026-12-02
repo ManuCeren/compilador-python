@@ -1,0 +1,5 @@
+void main() {
+    imprimir(2147483647);
+    imprimir(-2147483648);
+    imprimir(00000000001);
+}
