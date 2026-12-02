@@ -1,4 +1,6 @@
 void main() {
-    int divisor = 0;
-    imprimir(10 / divisor);
+    int numero1 = 10;
+    int numero2 = 0;
+    int resultado = numero1 / numero2;
+    imprimir(resultado);
 }

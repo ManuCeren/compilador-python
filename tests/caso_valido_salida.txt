@@ -1,0 +1,61 @@
+=== ANALISIS LEXICO ===
+Total de tokens: 63 | errores lΘxicos: 0
+
+=== ANALISIS SINTACTICO ===
+Errores sintßcticos: 0
+
+=== ANALISIS SEMANTICO ===
+Nombre    | Categoria | Tipo               | Ambito   | Linea
+promedio  | funcion   | int(int, int, int) | global   | 1
+nota1     | parametro | int                | promedio | 1
+nota2     | parametro | int                | promedio | 1
+nota3     | parametro | int                | promedio | 1
+main      | funcion   | void()             | global   | 5
+nota1     | variable  | int                | main     | 6
+nota2     | variable  | int                | main     | 7
+nota3     | variable  | int                | main     | 8
+resultado | variable  | int                | main     | 9
+
+=== CODIGO INTERMEDIO ===
+   0: call main, 0
+   1: halt
+   2: func promedio(nota1, nota2, nota3):
+   3:     t1 = nota1 + nota2
+   4:     t2 = t1 + nota3
+   5:     t3 = t2 / 3
+   6:     return t3
+   7: end_func
+   8: func main():
+   9:     nota1 = 8
+  10:     nota2 = 9
+  11:     nota3 = 10
+  12:     param nota1
+  13:     param nota2
+  14:     param nota3
+  15:     t4 = call promedio, 3
+  16:     resultado = t4
+  17:     param resultado
+  18:     call imprimir, 1
+  19: end_func
+#  | op       | arg1      | arg2                | resultado
+0  | call     | main      | 0                   |
+1  | halt     |           |                     |
+2  | func     | promedio  | nota1, nota2, nota3 |
+3  | +        | nota1     | nota2               | t1
+4  | +        | t1        | nota3               | t2
+5  | /        | t2        | 3                   | t3
+6  | return   | t3        |                     |
+7  | end_func |           |                     |
+8  | func     | main      |                     |
+9  | =        | 8         |                     | nota1
+10 | =        | 9         |                     | nota2
+11 | =        | 10        |                     | nota3
+12 | param    | nota1     |                     |
+13 | param    | nota2     |                     |
+14 | param    | nota3     |                     |
+15 | call     | promedio  | 3                   | t4
+16 | =        | t4        |                     | resultado
+17 | param    | resultado |                     |
+18 | call     | imprimir  | 1                   |
+19 | end_func |           |                     |
+Ensamblador generado: tests/caso_valido.asm

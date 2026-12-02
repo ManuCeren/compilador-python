@@ -1,0 +1,5 @@
+void main() {
+ imprimir(5.5 % 2);
+ imprimir(5 % 2.5);
+ imprimir(!"hola");
+}

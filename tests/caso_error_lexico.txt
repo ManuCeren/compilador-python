@@ -1,0 +1,4 @@
+int main() {
+    int numero = 5 @ 2;
+    return numero;
+}

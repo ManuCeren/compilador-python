@@ -1,0 +1,13 @@
+int sumar(int numero) {
+    return numero;
+}
+
+int main() {
+    int a = 5;
+    int a = 6;
+    b = 10;
+    int c = "hola";
+    int d = 5 * "hola";
+    int e = sumar(1, 2);
+    return "hola";
+}
