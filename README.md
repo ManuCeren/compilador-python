@@ -515,3 +515,43 @@ Resultado esperado:
 
     7
     2.5
+
+## Verificaciones semánticas adicionales
+
+El analizador semántico incorpora verificaciones
+complementarias para detectar errores antes de generar
+código intermedio y ensamblador MIPS.
+
+Entre las verificaciones implementadas se encuentran:
+
+- Validación del rango de enteros de MIPS32.
+- Reconocimiento del entero mínimo de 32 bits.
+- Restricción del operador módulo a operandos enteros.
+- Validación de operadores unarios según el tipo.
+- Restricción de funciones void dentro de expresiones.
+- Validación de tipos de argumentos de funciones.
+- Validación de condiciones numéricas en if, while y for.
+- Prevención de errores semánticos en cascada.
+- Identificación de expresiones erróneas en el AST decorado.
+
+### Casos de prueba
+
+| Archivo | Errores semánticos esperados |
+|---|---:|
+| caso_error_rango.txt | 2 |
+| caso_error_tipos_operadores.txt | 3 |
+| caso_semantico_adicional.txt | 6 |
+
+Comandos de ejecución:
+
+    python main.py tests/caso_error_rango.txt --ast
+
+    python main.py tests/caso_error_tipos_operadores.txt --ast
+
+    python main.py tests/caso_semantico_adicional.txt --ast
+
+Cuando se detectan errores semánticos, el compilador
+presenta los mensajes correspondientes con su línea
+y columna, muestra la tabla de símbolos y el AST
+decorado si se solicita, y finaliza con código de
+salida 1 sin generar nuevo código intermedio ni MIPS.
