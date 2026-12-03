@@ -140,8 +140,32 @@ class GeneradorMips:
         for nombre, cuadruplos in segmentos:
             self.traducir_segmento(nombre, cuadruplos)
         self.rutinas_ejecucion()
+        self.texto = self.optimizar_mirilla(self.texto)
         return "\n".join([".data"] + self.datos + [""] + self.texto) + "\n"
 
+
+    @staticmethod
+    def optimizar_mirilla(lineas):
+        """Elimina recargas locales redundantes sin cruzar etiquetas ni saltos."""
+        resultado = []
+        anterior = None
+        for linea in lineas:
+            instruccion = linea.split('#', 1)[0].strip()
+            if not instruccion:
+                resultado.append(linea)
+                continue
+            partes = instruccion.replace(',', ' ').split()
+            if len(partes) == 3 and partes[0] in ('lw', 'l.d'):
+                almacen = 'sw' if partes[0] == 'lw' else 's.d'
+                direccion = partes[2]
+                # Solo posiciones locales del marco, nunca memoria global o MMIO.
+                if (direccion.endswith('($fp)') and
+                        direccion[:-5].lstrip('-').isdigit() and
+                        anterior == [almacen, partes[1], direccion]):
+                    continue
+            resultado.append(linea)
+            anterior = partes
+        return resultado
 
     def separar_segmentos(self):
         """Separa el codigo global de cada funcion."""

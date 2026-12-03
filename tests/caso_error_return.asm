@@ -34,7 +34,6 @@ f_calcular:
     sgt $t0, $t0, $t1
     sw $t0, -8($fp)
     # if_false t1 goto L1
-    lw $t0, -8($fp)
     beq $t0, $zero, L1
     # return numero
     lw $v0, 16($fp)

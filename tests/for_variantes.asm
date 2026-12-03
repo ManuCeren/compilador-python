@@ -18,7 +18,7 @@ main:
     li $t0, -8
     and $sp, $sp, $t0          # alinea la pila a 8 bytes (para los double)
     move $fp, $sp
-    addi $sp, $sp, -64   # temporales del codigo global
+    addi $sp, $sp, -56   # temporales del codigo global
     # i = 0
     li $t0, 0
     la $t9, g_i
@@ -36,7 +36,6 @@ L1:
     slt $t0, $t0, $t1
     sw $t0, -8($fp)
     # if_false t1 goto L2
-    lw $t0, -8($fp)
     beq $t0, $zero, L2
     # param i
     addi $sp, $sp, -8
@@ -58,7 +57,6 @@ L1:
     add $t0, $t0, $t1
     sw $t0, -16($fp)
     # i = t2
-    lw $t0, -16($fp)
     la $t9, g_i
     sw $t0, 0($t9)
     # goto L1
@@ -78,7 +76,6 @@ L3:
     slt $t0, $t0, $t1
     sw $t0, -24($fp)
     # if_false t3 goto L4
-    lw $t0, -24($fp)
     beq $t0, $zero, L4
     # param j
     addi $sp, $sp, -8
@@ -100,7 +97,6 @@ L3:
     add $t0, $t0, $t1
     sw $t0, -32($fp)
     # j = t4
-    lw $t0, -32($fp)
     la $t9, g_j
     sw $t0, 0($t9)
     # goto L3
@@ -116,7 +112,6 @@ L5:
     slt $t0, $t0, $t1
     sw $t0, -40($fp)
     # if_false t5 goto L6
-    lw $t0, -40($fp)
     beq $t0, $zero, L6
     # t6 = i + 1
     la $t9, g_i
@@ -125,7 +120,6 @@ L5:
     add $t0, $t0, $t1
     sw $t0, -48($fp)
     # i = t6
-    lw $t0, -48($fp)
     la $t9, g_i
     sw $t0, 0($t9)
     # goto L5
@@ -146,15 +140,10 @@ L8:
     mfhi $t0
     sw $t0, -56($fp)
     # resto = t7
-    lw $t0, -56($fp)
     la $t9, g_resto
     sw $t0, 0($t9)
-    # t8 = !0
-    li $t0, 0
-    seq $t0, $t0, $zero
-    sw $t0, -64($fp)
-    # negacion = t8
-    lw $t0, -64($fp)
+    # negacion = 1
+    li $t0, 1
     la $t9, g_negacion
     sw $t0, 0($t9)
     # halt

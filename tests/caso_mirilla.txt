@@ -1,0 +1,10 @@
+void main() {
+    int a = 5;
+    int b = a;
+    int c = b + 2;
+    int d = c;
+    imprimir(d);
+    float x = 2.5;
+    float y = x;
+    imprimir(y);
+}

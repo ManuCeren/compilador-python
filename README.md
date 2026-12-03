@@ -6,6 +6,7 @@ Compilador para un lenguaje tipo C, escrito en Python puro (sin PLY, ANTLR, Flex
 
 - Manuel de Jesus Ceren Alvarez — CA22I04002
 - Fernando Josue Gonzalez Cuadra — GC22I04002
+- Ronal Eduardo Cortez Mendez - CM18I04002
 
 ## Manual de usuario
 
@@ -28,7 +29,7 @@ Ejecuta todas las fases y, si no hay errores, genera `tests/caso_valido.asm` jun
 | Opción | Qué imprime además |
 |---|---|
 | `--tokens` | Lista de tokens (Fase 1) |
-| `--ast` | AST decorado con tipos si se alcanza la fase semántica; AST parcial si falla el parser |
+| `--ast` | AST sintáctico original y AST decorado con tipos si se alcanza la fase semántica; AST parcial si falla el parser |
 | `--cuadruplos` | Tabla de cuádruplos (Fase 4A) |
 | `--asm` | Ensamblador generado (Fase 4B) |
 
@@ -384,7 +385,6 @@ Los tres resultados fueron verificados en la computadora de desarrollo. Las capt
 | `caso_error_recursion.txt` | Exceso de llamadas anidadas en MARS |
 | `caso_error_return.txt` | Función `calcular` termina sin retornar un valor |
 
-Para la defensa, ejecutar el caso de éxito con las cuatro opciones y mostrar el flujo completo hasta MARS. Para los errores léxicos, sintácticos y semánticos, mostrar el diagnóstico y la interrupción de las fases posteriores. Para los errores de ejecución, compilar primero y ejecutar el `.asm` correspondiente.
 
 > Nota: se utiliza `sintactico.py` en lugar de `parser.py` para evitar confusiones con el módulo estándar `parser` de versiones antiguas de Python. Los casos de defensa se encuentran actualmente en `tests/`, no en una subcarpeta `presentacion/`.
 
@@ -396,3 +396,206 @@ Para la defensa, ejecutar el caso de éxito con las cuatro opciones y mostrar el
 - [Error de división entre cero](tests/capturas/caso_error_division.png)
 - [Salida del compilador y cuádruplos](tests/caso_valido_salida.txt)
 - [Gramática del lenguaje](GRAMATICA.md)
+
+
+## Optimizaciones del compilador
+
+### Plegado de constantes (Constant Folding)
+
+El compilador incorpora una optimización durante la generación
+de código intermedio, implementada en el método
+`plegar_constante()` de la clase `GeneradorIntermedio`.
+
+Esta optimización permite evaluar expresiones constantes
+enteras durante la compilación, reduciendo la cantidad de
+variables temporales y cuádruplos generados.
+
+Características:
+
+- Evaluación recursiva de expresiones constantes.
+- Respeto de la precedencia de operadores.
+- Plegado completo y parcial de expresiones.
+- Soporte de operaciones aritméticas, comparaciones
+  y negaciones enteras.
+- Respeto del rango de enteros de MIPS32.
+- Conservación del AST sintáctico y del AST decorado.
+- Conservación de las verificaciones de división y módulo
+  entre cero durante la ejecución.
+
+Ejemplo:
+
+    int resultado = 2 + 3 * 4;
+
+Código intermedio sin optimización:
+
+    t1 = 3 * 4
+    t2 = 2 + t1
+    resultado = t2
+    halt
+
+Código intermedio optimizado:
+
+    resultado = 14
+    halt
+
+Resultados de las pruebas:
+
+| Caso | Antes | Después | Reducción |
+|---|---:|---:|---:|
+| Precedencia | 4 | 2 | 50 % |
+| Operadores | 51 | 41 | 19.61 % |
+| Presentación | 45 | 45 | 0 % |
+
+### Prueba del plegado de constantes
+
+    python main.py tests/caso_plegado_constantes.txt --ast --cuadruplos
+
+    java -jar Mars4_5.jar nc tests/caso_plegado_constantes.asm
+
+Resultado esperado:
+
+    14
+    17
+    -3
+    1
+    1
+    4
+    1
+
+Las operaciones con flotantes, cadenas, división, módulo
+y resultados fuera del rango permitido no se pliegan
+mediante esta optimización.
+
+
+### Optimización mirilla (Peephole Optimization)
+
+El compilador incorpora una optimización sobre el código
+ensamblador MIPS mediante el método `optimizar_mirilla()`
+de la clase `GeneradorMips`, ubicada en `mips.py`.
+
+Esta técnica examina instrucciones consecutivas para
+eliminar recargas redundantes de valores que ya se
+encuentran disponibles en los registros del procesador.
+
+Características:
+
+- Eliminación de recargas redundantes de enteros (sw/lw).
+- Eliminación de recargas redundantes de flotantes (s.d/l.d).
+- Verificación del registro y dirección de memoria.
+- Conservación de etiquetas, saltos y comentarios.
+- Conservación de las verificaciones de errores de ejecución.
+- No modifica los AST ni los cuádruplos generados.
+
+Ejemplo sin optimización:
+
+    sw $t0, -8($fp)
+    lw $t0, -8($fp)
+
+Ejemplo optimizado:
+
+    sw $t0, -8($fp)
+
+Resultados:
+
+| Caso de prueba | Instrucciones eliminadas |
+|---|---:|
+| Presentación | 7 |
+| Mirilla | 5 |
+| Recursividad | 3 |
+| División entre cero | 1 |
+| Total | 16 |
+
+### Prueba de optimización mirilla
+
+    python main.py tests/caso_mirilla.txt --cuadruplos --asm
+
+    java -jar Mars4_5.jar nc tests/caso_mirilla.asm
+
+Resultado esperado:
+
+    7
+    2.5
+
+## Verificaciones semánticas adicionales
+
+El analizador semántico incorpora verificaciones
+complementarias para detectar errores antes de generar
+código intermedio y ensamblador MIPS.
+
+Entre las verificaciones implementadas se encuentran:
+
+- Validación del rango de enteros de MIPS32.
+- Reconocimiento del entero mínimo de 32 bits.
+- Restricción del operador módulo a operandos enteros.
+- Validación de operadores unarios según el tipo.
+- Restricción de funciones void dentro de expresiones.
+- Validación de tipos de argumentos de funciones.
+- Validación de condiciones numéricas en if, while y for.
+- Prevención de errores semánticos en cascada.
+- Identificación de expresiones erróneas en el AST decorado.
+
+### Casos de prueba
+
+| Archivo | Errores semánticos esperados |
+|---|---:|
+| caso_error_rango.txt | 2 |
+| caso_error_tipos_operadores.txt | 3 |
+| caso_semantico_adicional.txt | 6 |
+
+Comandos de ejecución:
+
+    python main.py tests/caso_error_rango.txt --ast
+
+    python main.py tests/caso_error_tipos_operadores.txt --ast
+
+    python main.py tests/caso_semantico_adicional.txt --ast
+
+Cuando se detectan errores semánticos, el compilador
+presenta los mensajes correspondientes con su línea
+y columna, muestra la tabla de símbolos y el AST
+decorado si se solicita, y finaliza con código de
+salida 1 sin generar nuevo código intermedio ni MIPS.
+
+
+## Validación integral automatizada
+
+El proyecto incluye el archivo validar_compilador.py,
+que permite ejecutar una batería de pruebas de regresión
+sobre las cuatro fases del compilador y sus optimizaciones.
+
+### Ejecución
+
+Desde la raíz del proyecto:
+
+    python validar_compilador.py
+
+El script utiliza únicamente bibliotecas estándar de Python
+y el simulador MARS 4.5 incluido en el repositorio.
+
+Las pruebas se ejecutan utilizando archivos temporales
+para evitar sobrescribir los ensambladores existentes.
+
+### Resultados de validación
+
+| Categoría | Pruebas superadas |
+|---|---:|
+| Programas válidos y optimizaciones | 14/14 |
+| Errores durante la ejecución | 5/5 |
+| Variantes del ciclo for | 1/1 |
+| Errores léxicos | 2/2 |
+| Errores sintácticos | 3/3 |
+| Errores semánticos | 4/4 |
+| Pruebas complementarias | 4/4 |
+| Total | 33/33 |
+
+Resultado obtenido:
+
+    Total: 33 | Correctos: 33 | Fallos: 0
+
+Código de salida: 0.
+
+Fecha de validación: 3 de diciembre de 2026.
+
+El caso for_variantes se verifica únicamente mediante
+compilación debido a que contiene un ciclo infinito
+intencional.

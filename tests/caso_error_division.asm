@@ -41,7 +41,6 @@ f_main:
     mflo $t0
     sw $t0, -32($fp)
     # resultado = t1
-    lw $t0, -32($fp)
     sw $t0, -24($fp)
     # param resultado
     addi $sp, $sp, -8

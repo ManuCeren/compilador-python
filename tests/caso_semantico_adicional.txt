@@ -1,0 +1,25 @@
+void saludar() {
+    imprimir("Hola");
+}
+
+int sumar(int numero) {
+    return numero + 1;
+}
+
+void main() {
+    int a = desconocida + 5;
+    int b = saludar();
+    int c = sumar("texto");
+
+    if ("hola") {
+        imprimir(1);
+    }
+
+    while ("texto") {
+        imprimir(2);
+    }
+
+    for (int i = 0; "texto"; i = i + 1) {
+        imprimir(i);
+    }
+}
