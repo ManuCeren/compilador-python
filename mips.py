@@ -1,18 +1,6 @@
 """
 MÓDULO: mips.py
 PROYECTO FINAL: COMPILADORES - FASE 4 (PARTE B)
-(Plantilla)
-
-Generador de Código Objeto: traduce los cuádruplos de la Fase 4 a ensamblador
-MIPS32 que se ejecuta en el simulador MARS.
-
-Decisiones de diseño (ver el enunciado):
-  - Todas las variables y temporales viven en memoria; cada cuádruplo carga sus
-    operandos en registros, opera y guarda el resultado (sin asignación de registros).
-  - Cada valor ocupa 8 bytes: los int y las direcciones de string usan la
-    primera palabra; los float se manejan como double (registros $f).
-  - Globales en .data con etiqueta g_<nombre>. Locales, parámetros y
-    temporales en el registro de activación, direccionados desde $fp.
 """
 
 
@@ -256,7 +244,6 @@ class GeneradorMips:
         self.emitir("jr $ra")
 
     # ---------- traduccion de cada cuadruplo ----------
-    # Ya resuelto: copia (=), itof, label, goto, param, call, return y halt.
     def traducir(self, cuadruplo):
         operador = cuadruplo.operador
         if operador == '=':
@@ -335,7 +322,7 @@ class GeneradorMips:
             raise ValueError(f"Operacion no soportada: {operador}")
 
     def operacion_binaria(self, cuadruplo):
-        # Las operaciones con int son las obligatorias del profesor.
+        # Las operaciones con int
         tipo = self.tipo_de(cuadruplo.argumento1)
         if tipo == 'float':
             self.operacion_decimal(cuadruplo)
@@ -393,7 +380,7 @@ class GeneradorMips:
         self.guardar_entero("$t0", cuadruplo.resultado)
 
     def operacion_cadena(self, cuadruplo):
-        # Extra: reutilizar las dos rutinas que dejo el profesor.
+        # Extra: reutilizar las dos rutinas
         self.cargar_entero(cuadruplo.argumento1, "$a0")
         self.cargar_entero(cuadruplo.argumento2, "$a1")
         if cuadruplo.operador == '+':
