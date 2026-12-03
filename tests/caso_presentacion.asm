@@ -34,7 +34,6 @@ f_factorial:
     sle $t0, $t0, $t1
     sw $t0, -8($fp)
     # if_false t1 goto L1
-    lw $t0, -8($fp)
     beq $t0, $zero, L1
     # return 1
     li $v0, 1
@@ -106,7 +105,6 @@ L2:
     sle $t0, $t0, $t1
     sw $t0, -24($fp)
     # if_false t6 goto L3
-    lw $t0, -24($fp)
     beq $t0, $zero, L3
     # t7 = resultado
     lw $t0, -8($fp)
@@ -125,7 +123,6 @@ L2:
     add $t0, $t0, $t1
     sw $t0, -48($fp)
     # resultado = t9
-    lw $t0, -48($fp)
     sw $t0, -8($fp)
     # t10 = i + 1
     lw $t0, -16($fp)
@@ -133,7 +130,6 @@ L2:
     add $t0, $t0, $t1
     sw $t0, -56($fp)
     # i = t10
-    lw $t0, -56($fp)
     sw $t0, -16($fp)
     # goto L2
     j L2
@@ -147,7 +143,6 @@ L4:
     sle $t0, $t0, $t1
     sw $t0, -64($fp)
     # if_false t11 goto L5
-    lw $t0, -64($fp)
     beq $t0, $zero, L5
     # t12 = resultado
     lw $t0, -8($fp)
@@ -166,7 +161,6 @@ L4:
     add $t0, $t0, $t1
     sw $t0, -88($fp)
     # resultado = t14
-    lw $t0, -88($fp)
     sw $t0, -8($fp)
     # t15 = i + 1
     lw $t0, -16($fp)
@@ -174,7 +168,6 @@ L4:
     add $t0, $t0, $t1
     sw $t0, -96($fp)
     # i = t15
-    lw $t0, -96($fp)
     sw $t0, -16($fp)
     # goto L4
     j L4

@@ -465,3 +465,53 @@ Resultado esperado:
 Las operaciones con flotantes, cadenas, división, módulo
 y resultados fuera del rango permitido no se pliegan
 mediante esta optimización.
+
+
+### Optimización mirilla (Peephole Optimization)
+
+El compilador incorpora una optimización sobre el código
+ensamblador MIPS mediante el método `optimizar_mirilla()`
+de la clase `GeneradorMips`, ubicada en `mips.py`.
+
+Esta técnica examina instrucciones consecutivas para
+eliminar recargas redundantes de valores que ya se
+encuentran disponibles en los registros del procesador.
+
+Características:
+
+- Eliminación de recargas redundantes de enteros (sw/lw).
+- Eliminación de recargas redundantes de flotantes (s.d/l.d).
+- Verificación del registro y dirección de memoria.
+- Conservación de etiquetas, saltos y comentarios.
+- Conservación de las verificaciones de errores de ejecución.
+- No modifica los AST ni los cuádruplos generados.
+
+Ejemplo sin optimización:
+
+    sw $t0, -8($fp)
+    lw $t0, -8($fp)
+
+Ejemplo optimizado:
+
+    sw $t0, -8($fp)
+
+Resultados:
+
+| Caso de prueba | Instrucciones eliminadas |
+|---|---:|
+| Presentación | 7 |
+| Mirilla | 5 |
+| Recursividad | 3 |
+| División entre cero | 1 |
+| Total | 16 |
+
+### Prueba de optimización mirilla
+
+    python main.py tests/caso_mirilla.txt --cuadruplos --asm
+
+    java -jar Mars4_5.jar nc tests/caso_mirilla.asm
+
+Resultado esperado:
+
+    7
+    2.5

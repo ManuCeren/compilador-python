@@ -34,7 +34,6 @@ f_factorial:
     sle $t0, $t0, $t1
     sw $t0, -8($fp)
     # if_false t1 goto L1
-    lw $t0, -8($fp)
     beq $t0, $zero, L1
     # return 1
     li $v0, 1
@@ -100,7 +99,6 @@ L2:
     sle $t0, $t0, $t1
     sw $t0, -16($fp)
     # if_false t6 goto L3
-    lw $t0, -16($fp)
     beq $t0, $zero, L3
     # t7 = i
     lw $t0, -8($fp)
@@ -141,7 +139,6 @@ L2:
     add $t0, $t0, $t1
     sw $t0, -40($fp)
     # i = t9
-    lw $t0, -40($fp)
     sw $t0, -8($fp)
     # goto L2
     j L2
