@@ -1,0 +1,10 @@
+void main() {
+    int numero = 5;
+    imprimir(2 + 3 * 4);
+    imprimir(numero + 3 * 4);
+    imprimir(2 - 5);
+    imprimir(!0);
+    imprimir(3 < 4);
+    imprimir(8 / 2);
+    imprimir(5 % 2);
+}

@@ -39,7 +39,7 @@ class Cuadruplo:
             return "return"
         if operador == 'func':
             return f"func {argumento1}({argumento2 or ''}):"
-        return operador                          
+        return operador
 
 
 OPERADORES_BINARIOS = {'+', '-', '*', '/', '%', '<', '>', '<=', '>=', '==', '!='}
@@ -51,7 +51,7 @@ class GeneradorIntermedio:
         self.codigo = []
         self.contador_temporales = 0
         self.contador_etiquetas = 0
-        self.ambitos = [{}]       
+        self.ambitos = [{}]
         self.contador_renombres = {}
         self.nombres_globales = set()
         self.funciones = {}
@@ -246,7 +246,51 @@ class GeneradorIntermedio:
             valor = self.convertir(valor, expresion.tipo, self.tipo_retorno_actual)
         self.emitir('return', valor)
 
+    def plegar_constante(self, nodo):
+        """Evalua expresiones enteras puras; None indica que no se optimizan."""
+        if nodo.tipo != 'int':
+            return None
+        clase = nodo.clase_nodo
+        if clase == 'Entero':
+            valor = int(nodo.valor.lstrip('0') or '0')
+            return valor if valor <= 2147483647 else None
+        if clase == 'OpUnaria':
+            hijo = nodo.hijos[0]
+            if nodo.valor == '-' and hijo.clase_nodo == 'Entero' and hijo.valor.lstrip('0') == '2147483648':
+                return -2147483648
+            valor = self.plegar_constante(hijo)
+            if valor is None:
+                return None
+            if nodo.valor == '-':
+                resultado = -valor
+            elif nodo.valor == '!':
+                resultado = int(valor == 0)
+            else:
+                return None
+        elif clase == 'OpBinaria':
+            # Division y modulo conservan su evaluacion en MIPS.
+            if nodo.valor not in ('+', '-', '*', '<', '>', '<=', '>=', '==', '!='):
+                return None
+            a = self.plegar_constante(nodo.hijos[0])
+            b = self.plegar_constante(nodo.hijos[1])
+            if a is None or b is None:
+                return None
+            operaciones = {
+                '+': lambda: a + b, '-': lambda: a - b,
+                '*': lambda: a * b, '<': lambda: int(a < b),
+                '>': lambda: int(a > b), '<=': lambda: int(a <= b),
+                '>=': lambda: int(a >= b), '==': lambda: int(a == b),
+                '!=': lambda: int(a != b)
+            }
+            resultado = operaciones[nodo.valor]()
+        else:
+            return None
+        return resultado if -2147483648 <= resultado <= 2147483647 else None
+
     def expresion(self, nodo):
+        constante = self.plegar_constante(nodo)
+        if constante is not None:
+            return str(constante)
         if nodo.clase_nodo == 'Entero':
             return nodo.valor.lstrip('0') or '0'
         if nodo.clase_nodo in ('Flotante', 'Cadena'):
@@ -307,7 +351,7 @@ class GeneradorIntermedio:
 
     def conservar_valor(self, valor, tipo):
         # Los literales y temporales ya conservan su valor.
-        if valor[0].isdigit() or valor[0] == '"' or valor == '-2147483648':
+        if valor[0].isdigit() or valor[0] == '"' or (valor.startswith('-') and valor[1:].isdigit()):
             return valor
         if valor.startswith('t') and valor[1:].isdigit():
             return valor

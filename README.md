@@ -385,7 +385,6 @@ Los tres resultados fueron verificados en la computadora de desarrollo. Las capt
 | `caso_error_recursion.txt` | Exceso de llamadas anidadas en MARS |
 | `caso_error_return.txt` | Función `calcular` termina sin retornar un valor |
 
-Para la defensa, ejecutar el caso de éxito con las cuatro opciones y mostrar el flujo completo hasta MARS. Para los errores léxicos, sintácticos y semánticos, mostrar el diagnóstico y la interrupción de las fases posteriores. Para los errores de ejecución, compilar primero y ejecutar el `.asm` correspondiente.
 
 > Nota: se utiliza `sintactico.py` en lugar de `parser.py` para evitar confusiones con el módulo estándar `parser` de versiones antiguas de Python. Los casos de defensa se encuentran actualmente en `tests/`, no en una subcarpeta `presentacion/`.
 
@@ -397,3 +396,72 @@ Para la defensa, ejecutar el caso de éxito con las cuatro opciones y mostrar el
 - [Error de división entre cero](tests/capturas/caso_error_division.png)
 - [Salida del compilador y cuádruplos](tests/caso_valido_salida.txt)
 - [Gramática del lenguaje](GRAMATICA.md)
+
+
+## Optimizaciones del compilador
+
+### Plegado de constantes (Constant Folding)
+
+El compilador incorpora una optimización durante la generación
+de código intermedio, implementada en el método
+`plegar_constante()` de la clase `GeneradorIntermedio`.
+
+Esta optimización permite evaluar expresiones constantes
+enteras durante la compilación, reduciendo la cantidad de
+variables temporales y cuádruplos generados.
+
+Características:
+
+- Evaluación recursiva de expresiones constantes.
+- Respeto de la precedencia de operadores.
+- Plegado completo y parcial de expresiones.
+- Soporte de operaciones aritméticas, comparaciones
+  y negaciones enteras.
+- Respeto del rango de enteros de MIPS32.
+- Conservación del AST sintáctico y del AST decorado.
+- Conservación de las verificaciones de división y módulo
+  entre cero durante la ejecución.
+
+Ejemplo:
+
+    int resultado = 2 + 3 * 4;
+
+Código intermedio sin optimización:
+
+    t1 = 3 * 4
+    t2 = 2 + t1
+    resultado = t2
+    halt
+
+Código intermedio optimizado:
+
+    resultado = 14
+    halt
+
+Resultados de las pruebas:
+
+| Caso | Antes | Después | Reducción |
+|---|---:|---:|---:|
+| Precedencia | 4 | 2 | 50 % |
+| Operadores | 51 | 41 | 19.61 % |
+| Presentación | 45 | 45 | 0 % |
+
+### Prueba del plegado de constantes
+
+    python main.py tests/caso_plegado_constantes.txt --ast --cuadruplos
+
+    java -jar Mars4_5.jar nc tests/caso_plegado_constantes.asm
+
+Resultado esperado:
+
+    14
+    17
+    -3
+    1
+    1
+    4
+    1
+
+Las operaciones con flotantes, cadenas, división, módulo
+y resultados fuera del rango permitido no se pliegan
+mediante esta optimización.

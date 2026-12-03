@@ -25,7 +25,7 @@ f_main:
     sw $ra, 8($sp)
     sw $fp, 0($sp)
     move $fp, $sp
-    addi $sp, $sp, -152
+    addi $sp, $sp, -72
     lw $t0, __depth
     addi $t0, $t0, 1
     sw $t0, __depth
@@ -88,9 +88,64 @@ f_main:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t4 = !0
+    # param 1
+    addi $sp, $sp, -8
+    li $t0, 1
+    sw $t0, 0($sp)
+    # call imprimir, 1
+    lw $a0, 0($sp)
+    li $v0, 1                  # print_int
+    syscall
+    li $a0, 10
+    li $v0, 11                 # salto de linea
+    syscall
+    addi $sp, $sp, 8           # saca los argumentos
+    # param 0
+    addi $sp, $sp, -8
     li $t0, 0
-    seq $t0, $t0, $zero
+    sw $t0, 0($sp)
+    # call imprimir, 1
+    lw $a0, 0($sp)
+    li $v0, 1                  # print_int
+    syscall
+    li $a0, 10
+    li $v0, 11                 # salto de linea
+    syscall
+    addi $sp, $sp, 8           # saca los argumentos
+    # param 0
+    addi $sp, $sp, -8
+    li $t0, 0
+    sw $t0, 0($sp)
+    # call imprimir, 1
+    lw $a0, 0($sp)
+    li $v0, 1                  # print_int
+    syscall
+    li $a0, 10
+    li $v0, 11                 # salto de linea
+    syscall
+    addi $sp, $sp, 8           # saca los argumentos
+    # param 1
+    addi $sp, $sp, -8
+    li $t0, 1
+    sw $t0, 0($sp)
+    # call imprimir, 1
+    lw $a0, 0($sp)
+    li $v0, 1                  # print_int
+    syscall
+    li $a0, 10
+    li $v0, 11                 # salto de linea
+    syscall
+    addi $sp, $sp, 8           # saca los argumentos
+    # t4 = !0.0
+    la $t9, dbl1
+    l.d $f0, 0($t9)
+    la $t9, dbl1
+    l.d $f2, 0($t9)
+    c.eq.d $f0, $f2
+    li $t0, 0
+    bc1f __not_fin1
+    li $t0, 1
+__not_fin1:
     sw $t0, -32($fp)
     # param t4
     addi $sp, $sp, -8
@@ -104,9 +159,16 @@ f_main:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t5 = !1
+    # t5 = !2.5
+    la $t9, dbl2
+    l.d $f0, 0($t9)
+    la $t9, dbl1
+    l.d $f2, 0($t9)
+    c.eq.d $f0, $f2
+    li $t0, 0
+    bc1f __not_fin2
     li $t0, 1
-    seq $t0, $t0, $zero
+__not_fin2:
     sw $t0, -40($fp)
     # param t5
     addi $sp, $sp, -8
@@ -120,9 +182,12 @@ f_main:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t6 = !5
-    li $t0, 5
-    seq $t0, $t0, $zero
+    # t6 = -5 % 2
+    li $t0, -5
+    li $t1, 2
+    beq $t1, $zero, __err_div
+    div $t0, $t1
+    mfhi $t0
     sw $t0, -48($fp)
     # param t6
     addi $sp, $sp, -8
@@ -136,17 +201,16 @@ f_main:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t7 = !5
+    # t7 = 5 % -2
     li $t0, 5
-    seq $t0, $t0, $zero
+    li $t1, -2
+    beq $t1, $zero, __err_div
+    div $t0, $t1
+    mfhi $t0
     sw $t0, -56($fp)
-    # t8 = !t7
-    lw $t0, -56($fp)
-    seq $t0, $t0, $zero
-    sw $t0, -64($fp)
-    # param t8
+    # param t7
     addi $sp, $sp, -8
-    lw $t0, -64($fp)
+    lw $t0, -56($fp)
     sw $t0, 0($sp)
     # call imprimir, 1
     lw $a0, 0($sp)
@@ -156,16 +220,17 @@ f_main:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t9 = !0.0
-    la $t9, dbl1
-    l.d $f0, 0($t9)
-    la $t9, dbl1
-    l.d $f2, 0($t9)
-    c.eq.d $f0, $f2
-    li $t0, 0
-    bc1f __not_fin1
-    li $t0, 1
-__not_fin1:
+    # t8 = 7 % 4
+    li $t0, 7
+    li $t1, 4
+    beq $t1, $zero, __err_div
+    div $t0, $t1
+    mfhi $t0
+    sw $t0, -64($fp)
+    # t9 = 2 + t8
+    li $t0, 2
+    lw $t1, -64($fp)
+    add $t0, $t0, $t1
     sw $t0, -72($fp)
     # param t9
     addi $sp, $sp, -8
@@ -179,20 +244,9 @@ __not_fin1:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t10 = !2.5
-    la $t9, dbl2
-    l.d $f0, 0($t9)
-    la $t9, dbl1
-    l.d $f2, 0($t9)
-    c.eq.d $f0, $f2
-    li $t0, 0
-    bc1f __not_fin2
+    # param 1
+    addi $sp, $sp, -8
     li $t0, 1
-__not_fin2:
-    sw $t0, -80($fp)
-    # param t10
-    addi $sp, $sp, -8
-    lw $t0, -80($fp)
     sw $t0, 0($sp)
     # call imprimir, 1
     lw $a0, 0($sp)
@@ -202,104 +256,9 @@ __not_fin2:
     li $v0, 11                 # salto de linea
     syscall
     addi $sp, $sp, 8           # saca los argumentos
-    # t11 = -5
-    li $t0, 5
-    neg $t0, $t0
-    sw $t0, -88($fp)
-    # t12 = t11 % 2
-    lw $t0, -88($fp)
-    li $t1, 2
-    beq $t1, $zero, __err_div
-    div $t0, $t1
-    mfhi $t0
-    sw $t0, -96($fp)
-    # param t12
+    # param -3
     addi $sp, $sp, -8
-    lw $t0, -96($fp)
-    sw $t0, 0($sp)
-    # call imprimir, 1
-    lw $a0, 0($sp)
-    li $v0, 1                  # print_int
-    syscall
-    li $a0, 10
-    li $v0, 11                 # salto de linea
-    syscall
-    addi $sp, $sp, 8           # saca los argumentos
-    # t13 = -2
-    li $t0, 2
-    neg $t0, $t0
-    sw $t0, -104($fp)
-    # t14 = 5 % t13
-    li $t0, 5
-    lw $t1, -104($fp)
-    beq $t1, $zero, __err_div
-    div $t0, $t1
-    mfhi $t0
-    sw $t0, -112($fp)
-    # param t14
-    addi $sp, $sp, -8
-    lw $t0, -112($fp)
-    sw $t0, 0($sp)
-    # call imprimir, 1
-    lw $a0, 0($sp)
-    li $v0, 1                  # print_int
-    syscall
-    li $a0, 10
-    li $v0, 11                 # salto de linea
-    syscall
-    addi $sp, $sp, 8           # saca los argumentos
-    # t15 = 7 % 4
-    li $t0, 7
-    li $t1, 4
-    beq $t1, $zero, __err_div
-    div $t0, $t1
-    mfhi $t0
-    sw $t0, -120($fp)
-    # t16 = 2 + t15
-    li $t0, 2
-    lw $t1, -120($fp)
-    add $t0, $t0, $t1
-    sw $t0, -128($fp)
-    # param t16
-    addi $sp, $sp, -8
-    lw $t0, -128($fp)
-    sw $t0, 0($sp)
-    # call imprimir, 1
-    lw $a0, 0($sp)
-    li $v0, 1                  # print_int
-    syscall
-    li $a0, 10
-    li $v0, 11                 # salto de linea
-    syscall
-    addi $sp, $sp, 8           # saca los argumentos
-    # t17 = 3 != 3
-    li $t0, 3
-    li $t1, 3
-    sne $t0, $t0, $t1
-    sw $t0, -136($fp)
-    # t18 = !t17
-    lw $t0, -136($fp)
-    seq $t0, $t0, $zero
-    sw $t0, -144($fp)
-    # param t18
-    addi $sp, $sp, -8
-    lw $t0, -144($fp)
-    sw $t0, 0($sp)
-    # call imprimir, 1
-    lw $a0, 0($sp)
-    li $v0, 1                  # print_int
-    syscall
-    li $a0, 10
-    li $v0, 11                 # salto de linea
-    syscall
-    addi $sp, $sp, 8           # saca los argumentos
-    # t19 = -3
-    li $t0, 3
-    neg $t0, $t0
-    sw $t0, -152($fp)
-    # param t19
-    addi $sp, $sp, -8
-    lw $t0, -152($fp)
+    li $t0, -3
     sw $t0, 0($sp)
     # call imprimir, 1
     lw $a0, 0($sp)

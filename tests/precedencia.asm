@@ -12,19 +12,8 @@ main:
     li $t0, -8
     and $sp, $sp, $t0          # alinea la pila a 8 bytes (para los double)
     move $fp, $sp
-    addi $sp, $sp, -16   # temporales del codigo global
-    # t1 = 3 * 4
-    li $t0, 3
-    li $t1, 4
-    mul $t0, $t0, $t1
-    sw $t0, -8($fp)
-    # t2 = 2 + t1
-    li $t0, 2
-    lw $t1, -8($fp)
-    add $t0, $t0, $t1
-    sw $t0, -16($fp)
-    # resultado = t2
-    lw $t0, -16($fp)
+    # resultado = 14
+    li $t0, 14
     la $t9, g_resultado
     sw $t0, 0($t9)
     # halt
