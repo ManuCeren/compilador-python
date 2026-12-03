@@ -1,4 +1,4 @@
-=== ANALISIS LEXICO ===
+﻿=== ANALISIS LEXICO ===
 Total de tokens: 63 | errores lΘxicos: 0
 
 === ANALISIS SINTACTICO ===

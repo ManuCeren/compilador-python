@@ -42,7 +42,6 @@ f_main:
     add $t0, $t0, $t1
     sw $t0, -32($fp)
     # c = t1
-    lw $t0, -32($fp)
     sw $t0, -24($fp)
     # i = 0
     li $t0, 0
@@ -58,7 +57,6 @@ L1:
     slt $t0, $t0, $t1
     sw $t0, -56($fp)
     # if_false t2 goto L2
-    lw $t0, -56($fp)
     beq $t0, $zero, L2
     # t3 = i + j
     lw $t0, -40($fp)
@@ -83,7 +81,6 @@ L1:
     add $t0, $t0, $t1
     sw $t0, -72($fp)
     # i = t4
-    lw $t0, -72($fp)
     sw $t0, -40($fp)
     # goto L1
     j L1

@@ -555,3 +555,47 @@ presenta los mensajes correspondientes con su línea
 y columna, muestra la tabla de símbolos y el AST
 decorado si se solicita, y finaliza con código de
 salida 1 sin generar nuevo código intermedio ni MIPS.
+
+
+## Validación integral automatizada
+
+El proyecto incluye el archivo validar_compilador.py,
+que permite ejecutar una batería de pruebas de regresión
+sobre las cuatro fases del compilador y sus optimizaciones.
+
+### Ejecución
+
+Desde la raíz del proyecto:
+
+    python validar_compilador.py
+
+El script utiliza únicamente bibliotecas estándar de Python
+y el simulador MARS 4.5 incluido en el repositorio.
+
+Las pruebas se ejecutan utilizando archivos temporales
+para evitar sobrescribir los ensambladores existentes.
+
+### Resultados de validación
+
+| Categoría | Pruebas superadas |
+|---|---:|
+| Programas válidos y optimizaciones | 14/14 |
+| Errores durante la ejecución | 5/5 |
+| Variantes del ciclo for | 1/1 |
+| Errores léxicos | 2/2 |
+| Errores sintácticos | 3/3 |
+| Errores semánticos | 4/4 |
+| Pruebas complementarias | 4/4 |
+| Total | 33/33 |
+
+Resultado obtenido:
+
+    Total: 33 | Correctos: 33 | Fallos: 0
+
+Código de salida: 0.
+
+Fecha de validación: 3 de diciembre de 2026.
+
+El caso for_variantes se verifica únicamente mediante
+compilación debido a que contiene un ciclo infinito
+intencional.

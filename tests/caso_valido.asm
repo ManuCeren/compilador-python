@@ -34,12 +34,10 @@ f_promedio:
     add $t0, $t0, $t1
     sw $t0, -8($fp)
     # t2 = t1 + nota3
-    lw $t0, -8($fp)
     lw $t1, 16($fp)
     add $t0, $t0, $t1
     sw $t0, -16($fp)
     # t3 = t2 / 3
-    lw $t0, -16($fp)
     li $t1, 3
     beq $t1, $zero, __err_div
     div $t0, $t1

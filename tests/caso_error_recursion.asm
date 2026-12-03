@@ -42,7 +42,6 @@ f_repetir:
     addi $sp, $sp, 8           # saca los argumentos
     sw $v0, -16($fp)
     # return t2
-    lw $v0, -16($fp)
     j f_repetir_ret
     # end_func
     la $a0, __noret_repetir

@@ -34,7 +34,6 @@ main:
     sge $t0, $t0, $t1
     sw $t0, -8($fp)
     # if_false t1 goto L1
-    lw $t0, -8($fp)
     beq $t0, $zero, L1
     # t2 = numero + 1
     la $t9, g_numero
@@ -43,7 +42,6 @@ main:
     add $t0, $t0, $t1
     sw $t0, -16($fp)
     # numero = t2
-    lw $t0, -16($fp)
     la $t9, g_numero
     sw $t0, 0($t9)
     # goto L2
@@ -65,7 +63,6 @@ L3:
     slt $t0, $t0, $t1
     sw $t0, -24($fp)
     # if_false t3 goto L4
-    lw $t0, -24($fp)
     beq $t0, $zero, L4
     # t4 = numero + 1
     la $t9, g_numero
@@ -74,7 +71,6 @@ L3:
     add $t0, $t0, $t1
     sw $t0, -32($fp)
     # numero = t4
-    lw $t0, -32($fp)
     la $t9, g_numero
     sw $t0, 0($t9)
     # goto L3
