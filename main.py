@@ -52,13 +52,19 @@ def compilar(codigo, ruta, flags):
         if '--ast' in flags: print(ast.pretty())
         return 1
 
+    if '--ast' in flags:
+        print('=== AST SINTACTICO ===')
+        print(ast.pretty())
+
     ast = adaptar_ast(ast)   # AST de la fase 2 -> contrato de semantico/intermedio/mips
 
     print('\n=== ANALISIS SEMANTICO ===')
     tabla, errs = AnalizadorSemantico().analizar(ast)
     for e in errs: print(f'[ERROR SEMANTICO] {e.mensaje} en [Linea {e.linea}, Col {e.columna}]')
     print(formatear_tabla(tabla))
-    if '--ast' in flags: print(ast.mostrar_arbol())
+    if '--ast' in flags:
+        print('=== AST DECORADO ===')
+        print(ast.mostrar_arbol())
     if errs: return 1
 
     gen = GeneradorIntermedio(); cuad = gen.generar(ast)

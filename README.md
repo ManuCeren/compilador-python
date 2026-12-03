@@ -6,6 +6,7 @@ Compilador para un lenguaje tipo C, escrito en Python puro (sin PLY, ANTLR, Flex
 
 - Manuel de Jesus Ceren Alvarez — CA22I04002
 - Fernando Josue Gonzalez Cuadra — GC22I04002
+- Ronal Eduardo Cortez Mendez - CM18I04002
 
 ## Manual de usuario
 
@@ -28,7 +29,7 @@ Ejecuta todas las fases y, si no hay errores, genera `tests/caso_valido.asm` jun
 | Opción | Qué imprime además |
 |---|---|
 | `--tokens` | Lista de tokens (Fase 1) |
-| `--ast` | AST decorado con tipos si se alcanza la fase semántica; AST parcial si falla el parser |
+| `--ast` | AST sintáctico original y AST decorado con tipos si se alcanza la fase semántica; AST parcial si falla el parser |
 | `--cuadruplos` | Tabla de cuádruplos (Fase 4A) |
 | `--asm` | Ensamblador generado (Fase 4B) |
 
